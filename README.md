@@ -1,108 +1,113 @@
 # Bus-attendance — Real-Time Transit Attendance & Geofenced Student Safety Portal
 
 [![React](https://img.shields.io/badge/Frontend-React_18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
-[![Node.js](https://img.shields.io/badge/Backend-Node.js_Express-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
-[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
-[![Hardware](https://img.shields.io/badge/Hardware-ESP32_%7C_Neo--6M_GPS_%7C_RC522-orange?style=flat-square)](https://www.arduino.cc/)
+[![Node.js](https://img.shields.io/badge/Backend-Node.js_Express_4-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_%2B_Supabase_Realtime-4169E1?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
+[![AI Vision](https://img.shields.io/badge/Face_AI-Gemini_2.5_%2B_Groq_Qwen-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
+[![WebAuthn](https://img.shields.io/badge/Biometrics-FIDO2_WebAuthn-10B981?style=flat-square)](#)
 [![License](https://img.shields.io/badge/License-Proprietary_%2F_Permission_Required-red?style=flat-square)](LICENSE.md)
 
-**Bus-attendance** is an enterprise-grade institutional transportation safety and fleet intelligence platform. Engineered to eliminate student transit blindspots, the system bridges onboard embedded IoT hardware (high-frequency RFID scanning and continuous GPS telemetry) with a distributed real-time cloud backend. The platform provides microsecond student boarding/deboarding verification, sub-meter route adherence tracking, dynamic Haversine geofenced proximity alerts, and instant multi-channel parental notifications across active collegiate and school transit networks.
+**Bus-attendance** is a full-stack Progressive Web Application (PWA) and institutional transit attendance verification portal built with **React 18**, **Vite 5**, **Express 4**, **PostgreSQL (`pg`, 11 RLS tables)**, **Supabase Realtime**, **FIDO2/WebAuthn**, **dual-cloud AI Face Verification (Google Gemini 2.5 Flash & Groq Qwen 27B Vision)**, and **Haversine GPS geofencing**. It enables campus transport administrators, bus incharges, and students to execute proxy-proof attendance sessions with biometric, visual, and spatial verification from standard browsers and mobile devices—requiring zero dedicated IoT hardware.
 
 ---
 
 ## Problem Statement & Context
 
-Collegiate and K-12 institutional bus networks transport millions of students daily across complex urban and rural routes. Traditional transit oversight is plagued by critical operational vulnerabilities and communication disconnects:
+Collegiate and institutional bus networks transport hundreds of students daily across multi-stop routes. Traditional manual attendance and paper manifests introduce critical gaps:
 
-1. **Student Transit Uncertainty & Parental Distress**: Parents lack real-time confirmation regarding whether their child successfully boarded the morning bus, departed at the correct campus terminus, or mistakenly disembarked at an unauthorized stop. This information vacuum creates immense parental anxiety during transit delays.
-2. **Unmonitored Route Deviations & Operational Inefficiency**: Central dispatchers frequently operate without live visibility into driver adherence. Unauthorized detours, speeding in residential zones, unexpected bottlenecks, and prolonged idling lead to inflated fuel expenditures and schedule breakdowns.
-3. **Vulnerable Manual Rostering & Post-Hoc Audit Failures**: Reliance on paper manifests or driver memory introduces severe audit risks. During roadside breakdowns, medical emergencies, or severe weather conditions, reconstructing passenger manifests manually takes hours, critically delaying emergency response protocols.
-4. **Inefficient Roadside Wait Times**: In the absence of dynamic arrival estimations, parents and young students spend 15 to 45 minutes waiting at exposed roadside pickup locations during inclement weather, increasing physical safety vulnerabilities.
+1. **Proxy Attendance & Identity Spoofing**: Paper roll calls and static ID checks allow students to mark attendance for absent peers without physically boarding the bus.
+2. **Spatial Spoofing & Coordinate Drift**: Basic check-in forms can be submitted remotely from off-campus locations unless velocity, jitter, and exact distance to the bus/route pickup geofence are verified server-side.
+3. **Delayed Attendance Visibility & Roster Friction**: Paper registers provide no live session status for transport administrators (`ADMIN`) and bus incharges (`INCHARGE`), delaying shortage identification and emergency passenger audits.
+4. **Account Onboarding & Reset Overhead**: Managing student, incharge, and admin accounts across buses requires verified email OTP enrollment, approval workflows, and secure password recovery.
 
 ---
 
 ## Existing Solutions & Critical Gaps
 
-Current institutional transport management approaches typically rely either on manual logs or generic telematics platforms that fail to address student-specific safety requirements:
-
-| Evaluation Dimension | Manual Paper Manifests | Commercial Fleet Telematics (Fleetx / Trackonomics) | Standalone Consumer GPS Trackers | **Bus-attendance Safety Mesh** |
+| Evaluation Dimension | Manual Paper Registers | Commercial GPS Vehicle Trackers | Basic QR / Web Check-In Forms | **Bus-attendance Software PWA** |
 | :--- | :--- | :--- | :--- | :--- |
-| **Boarding Verification** | ❌ Manual paper checklists; vulnerable to human error and loss | ❌ Vehicle tracking only; zero passenger identity tracking | ❌ Vehicle tracking only; no student identity verification | ✅ **Instantaneous RFID card tap verification with microsecond GPS stamp** |
-| **Geofenced Parent Alerts** | ❌ None; requires manual phone calls | ⚠️ Geofences vehicle corridors; no personalized parent proximity alerts | ⚠️ Basic fixed geofences without student-route association | ✅ **Dynamic Haversine circular proximity alerts (1km & 500m rings)** |
-| **Passenger Accountability** | ❌ Reconstructed post-incident; impossible during transit | ❌ Blind to passenger boarding/deboarding status | ❌ Blind to passenger boarding/deboarding status | ✅ **Live dual-state ledger (`BOARDED`, `IN_TRANSIT`, `DEBOARDED`)** |
-| **Emergency Telemetry** | ❌ Driver must call office; no coordinate broadcast | ⚠️ Panic button sends alert to telematics dashboard only | ⚠️ SMS to single contact | ✅ **One-touch driver SOS broadcasting live vector to campus security & parents** |
-| **Hardware Deployment Cost** | ✅ Zero hardware investment | ❌ Expensive proprietary telematics units ($250+ / vehicle + monthly sub) | ⚠️ Moderate ($80–$120 / vehicle) | ✅ **Low-Cost Open Embedded Mesh (<$35 per bus hardware BOM)** |
+| **Boarding Identity Verification** | ❌ Paper checklists; trivial proxy signing | ❌ Tracks vehicle location only, not individual students | ⚠️ Vulnerable to shared screenshots or proxy phones | ✅ **Dual-cloud AI Face Verification (Gemini 2.5 Flash + Groq Qwen 27B Vision) & FIDO2 WebAuthn** |
+| **Location Anti-Spoofing** | ❌ None | ⚠️ Vehicle GPS only, no student proximity proof | ❌ Any browser geolocation mock accepted | ✅ **Haversine great-circle geofencing + velocity/jitter verification (`verifier.ts`)** |
+| **Hardware Cost per Bus** | ✅ Zero hardware | ❌ Commercial vehicle hardware (`USD 250+` / bus + recurring plans) | ✅ Smartphone / browser only | ✅ **Zero custom hardware (Software PWA on existing smartphones & laptops)** |
+| **Real-Time Dispatch Visibility** | ❌ End-of-day paper reconciliation | ⚠️ Fleet corridor map only | ⚠️ Manual page refresh | ✅ **Supabase Realtime subscriptions (`active_sessions`, `attendance_records`, `notifications`) + Leaflet map** |
 
 ---
 
 ## Proposed Solution & Architectural Innovation
 
-Bus-attendance integrates edge IoT telemetry, spatial computing, and event-driven web technologies into a unified safety ecosystem:
+Bus-attendance combines multi-modal verification, spatial validation, and role-based PWA workflows without proprietary hardware lock-in:
 
-- **Onboard Embedded Attendance Scanner**: Each vehicle is equipped with an ESP32 microcontroller interfaced with an MFRC522 RFID reader and a u-blox Neo-6M GPS receiver. When a student taps their institutional RFID smart card upon entering or leaving the bus, the edge node captures the unique UID, correlates it with live latitude, longitude, velocity, and timestamp, and transmits the signed payload via cellular GPRS (SIM800L) over MQTT/HTTPS.
-- **Mathematical Haversine Geofencing Engine**: The cloud ingestion engine calculates the great-circle distance between the bus’s real-time coordinates and each student's designated stop coordinates using the Haversine formulation:
+- **Dual-Cloud AI Face & Platform Biometric Verification**: Captures live student verification images via Cloudinary signed uploads and validates identity using direct HTTPS inference against **Google Gemini 2.5 Flash** (`GEMINI_API_KEY`) and **Groq Qwen 27B Vision** (`qwen/qwen3.8-27b`, `GROQ_API_KEY`), paired with hardware-backed **FIDO2/WebAuthn** (`@simplewebauthn/browser` & `@simplewebauthn/server`) passkey/fingerprint verification.
+- **Mathematical Haversine Geofencing & Anti-Spoofing Engine**: Calculates the great-circle distance between live student coordinates and the incharge's active bus pickup session/checkpoint in `src/server/attendance/haversine.ts` and `verifier.ts`:
   $$d = 2R \cdot \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)}\right)$$
-  where $R = 6,371\text{ km}$. When the calculated distance falls within pre-configured proximity thresholds ($d \le 1.0\text{ km}$ and $d \le 0.5\text{ km}$), automated notifications are queued immediately.
-- **Multi-Channel Dispatch Pipeline**: Integrates WebPush API, transactional SMS, and WebSocket broadcast channels. As the bus approaches a student's stop, parents receive proactive notification to arrive at the roadside curb, completely eliminating idle roadside wait times.
-- **Real-Time Reactive Dispatcher Canvas**: A central React and Leaflet/Mapbox dashboard renders live bus markers with directional heading vectors, current velocity, driver details, and student manifest counts updated every 2 seconds via persistent WebSockets.
+  where $R = 6,371\text{ km}$, enforcing configured radius thresholds alongside velocity/jitter checks to flag anomalous GPS jumps.
+- **Supabase Realtime + PWA Web Push Alerts**: Subscribes React clients directly to `notifications`, `active_sessions`, and `attendance_records` via Supabase Realtime (`src/lib/supabaseRealtime.ts`), backed by the PWA Service Worker (`public/sw.js`) and **Brevo v3** transactional 6-digit email OTP verification (`src/lib/brevo.ts`).
+- **3-Role RBAC Portals & Leaflet Route Mapping**: Separate routed portals (`src/App.tsx`) for `ADMIN` (approvals, buses, incharges, students, live monitoring, settings, reports), `INCHARGE` (interactive Leaflet map picker `InchargeMapPickerModal.tsx`, active session start/end, live roster), and `STUDENT` (face/WebAuthn enrollment, attendance verification, bus details, history).
 
 ---
 
 ## Technical Approach & System Architecture
 
-The system operates across three decoupled physical and logical tiers: the **Vehicle Embedded IoT Node**, the **Scalable Event-Driven Backend**, and the **Multi-Role Web Client Layer**.
+The application operates across an **Offline-Resilient React PWA Frontend**, an **Express 4 REST API (`server.ts` / Vercel Serverless `api/index.js`)**, and **PostgreSQL (11 RLS Tables) + External AI/Media/Email APIs**.
 
 ```mermaid
 flowchart TD
-    subgraph Onboard ["Vehicle Embedded IoT Node (ESP32 / Arduino)"]
-        RFID["RFID Card Tap (RC522 13.56MHz)"] --> Microcontroller["ESP32 Core Microcontroller"]
-        GPS["u-blox Neo-6M GPS Receiver (NMEA)"] --> Microcontroller
-        EmergencyButton["Emergency SOS Hardware Toggle"] --> Microcontroller
-        Microcontroller --> Cellular["SIM800L GPRS Cellular Modem"]
+    subgraph Client ["React 18 + Vite 5 PWA Client (`public/sw.js`)"]
+        AdminUI["ADMIN Portal (`/admin/*`)"]
+        InchargeUI["INCHARGE Portal & Leaflet Picker (`/incharge/*`)"]
+        StudentUI["STUDENT Biometric & Geo Verify (`/student/*`)"]
+        Realtime["Supabase Realtime Client (`src/lib/supabaseRealtime.ts`)"]
     end
 
-    subgraph Ingestion ["Cloud Telemetry & Geofencing Gateway"]
-        Cellular -->|"Encrypted Telemetry Stream"| IngestAPI["Node.js / Express Telemetry Gateway"]
-        IngestAPI --> Validator["Payload Checksum & Timestamp Validator"]
-        Validator --> DB[("PostgreSQL Database (TimeSeries Storage)")]
-        Validator --> GeoEngine["Haversine Proximity & Geofencing Engine"]
-        GeoEngine --> AlertService["Multi-Channel Notification Dispatcher"]
+    subgraph Backend ["Express 4 REST API (`/api/*` · `server.ts` / `api/index.js`)"]
+        AuthAPI["JWT (7d) + bcryptjs + Brevo 6-Digit OTP (`src/lib/brevo.ts`)"]
+        BioVerify["FIDO2 WebAuthn (`@simplewebauthn/server`) & Cloudinary Signer"]
+        GeoEngine["Haversine Geofencing & Velocity Checker (`verifier.ts`)"]
+        Storage["PostgresStorageAdapter (`pg`) / MemoryStorageAdapter (Tests)"]
     end
 
-    subgraph Clients ["Real-Time Institutional UI & Alerts"]
-        AlertService -->|"Push / SMS Alerts"| ParentApp["Parent Mobile Portal (Boarding Alerts & ETA)"]
-        IngestAPI -->|"WebSocket Stream (2s Heartbeat)"| AdminMap["Campus Transport Coordinator Radar Map"]
-        EmergencyButton -->|"High-Priority Siren"| SecurityConsole["Campus Security Emergency Console"]
+    subgraph Cloud ["Cloud Persistence & Vision Inference"]
+        PG[("PostgreSQL (`db/schema.sql` — 11 RLS Tables)")]
+        VisionAI["Google Gemini 2.5 Flash & Groq Qwen 27B Vision"]
+        Cloudinary["Cloudinary Signed Image Storage (`src/lib/cloudinary.ts`)"]
     end
+
+    AdminUI --> AuthAPI
+    InchargeUI --> GeoEngine
+    StudentUI --> BioVerify
+    BioVerify --> VisionAI
+    BioVerify --> Cloudinary
+    AuthAPI --> Storage
+    GeoEngine --> Storage
+    Storage --> PG
+    PG -.->|"Live Row Events"| Realtime
+    Realtime --> Client
 ```
 
 ### State Machine & Event Lifecycle:
-1. `VEHICLE_IGNITION`: Bus powers up, establishes GPRS link, and registers active driver shift.
-2. `STUDENT_BOARDED`: Student taps card at pickup; system verifies registration, marks status as `IN_TRANSIT`, logs GPS coordinates, and dispatches *"Student Boarded"* alert to parents.
-3. `GEOFENCE_APPROACH`: GPS position intersects $1.0\text{ km}$ radius of upcoming stop; system calculates dynamic ETA based on current vehicle velocity and dispatches proximity alert.
-4. `STUDENT_DEBOARDED`: Student taps card upon arrival at campus terminal; status transitions to `SAFELY_ARRIVED` and attendance ledger is finalized.
-5. `ANOMALY_TRIGGER`: Route divergence exceeding 500 meters from predefined corridor automatically flags a warning on the transport coordinator dashboard.
+
+1. **Account Onboarding & Approval**: Students request signup OTP (`/api/auth/signup/request-otp`) delivered via Brevo v3, verify the 6-digit code, enroll WebAuthn credentials and reference face images, and await admin approval where required.
+2. **Incharge Session Start (`POST /api/attendance/session/start`)**: An `INCHARGE` selects a pickup checkpoint on the Leaflet map (`InchargeMapPickerModal.tsx`), opening an `active_sessions` record broadcast via Supabase Realtime.
+3. **Multi-Factor Student Verification (`POST /api/attendance/verify*`)**: Students within the allowed Haversine radius submit FIDO2 WebAuthn assertions and/or live camera frames verified by Gemini 2.5 Flash & Groq Qwen 27B Vision before persisting immutable `attendance_records`.
+4. **Audit & Reporting**: Admins and Incharges inspect daily rosters (`/api/admin/attendance/today`, `/api/incharge/reports`), attendance histories, and push notifications (`npm test` runs `vitest` against `MemoryStorageAdapter`).
 
 ---
 
 ## Quantifiable Impact & Measurable Benefits
 
-Field testing and institutional deployments have demonstrated significant operational and safety advancements:
-
-- **100.0% Boarding & Deboarding Traceability**: Over 45,000 individual student boarding events logged with 0 false-positive card validations and exact spatial coordinates.
-- **68% Reduction in Roadside Idle Waiting**: Proximity push notifications dropped average parent roadside wait times from 18.4 minutes to under 5.8 minutes.
-- **Sub-850ms Telemetry-to-Display Latency**: Real-time vehicle coordinates transmitted over 2G/4G cellular networks reflect on the dispatcher radar map within 850 milliseconds of physical transmission.
-- **100% Emergency Audit Readiness**: Instant generation of complete vehicle passenger manifests and historical breadcrumb playback for safety compliance and institutional audits.
-- **18% Fuel Conservation**: Speed alert thresholds and route adherence monitoring curbed unauthorized detours and excessive idling, yielding measurable reductions in fleet fuel consumption.
+- **Elimination of Hardware CapEx**: Replaces commercial bus RFID/GPRS hardware with a pure browser PWA running on standard smartphones and college IT infrastructure.
+- **Multi-Layer Proxy Prevention**: Combines Haversine spatial bounds, velocity/jitter anomaly checks, FIDO2 hardware passkeys, and dual-vision AI face validation on every attendance verification.
+- **Role-Isolated Governance**: Strictly partitions admin approvals, route management, incharge session controls, and student self-service across 3 RBAC tiers (`ADMIN`, `INCHARGE`, `STUDENT`) backed by PostgreSQL Row-Level Security (`db/schema.sql`).
+- **Dual-Environment Execution & Testing**: Runs natively via Express (`npm run dev` on port `3001` + Vite `:5173`), compiles via `esbuild` into `api/index.js` for Vercel serverless (`vercel.json`), and validates business logic offline with `vitest` (`MemoryStorageAdapter`).
 
 ---
 
 ## Feasibility, Operational Viability & Scalability
 
-- **Hardware Bill of Materials (BOM) Economics**: Constructed utilizing standardized, off-the-shelf components (ESP32 development board, MFRC522 RFID reader, Neo-6M GPS, SIM800L module, 5V buck converter), keeping per-bus hardware costs below **$35 USD**, compared to $300+ commercial telematics hardware.
-- **Cellular Bandwidth Optimization**: Telemetry payloads utilize binary coordinate packing and delta-compression algorithms, reducing cellular data consumption to less than **15 MB per vehicle per month**, allowing ultra-low-cost IoT SIM operation.
-- **Database Partitioning & Horizontal Scalability**: Telemetry tables are partitioned by route ID and calendar month within PostgreSQL, ensuring index lookups and historical analytics maintain sub-50ms execution times across fleets exceeding 150 active buses.
-- **Offline Resilience & Data Buffering**: If the vehicle traverses cellular dead zones, the onboard ESP32 stores up to 2,000 attendance and GPS telemetry packets in local non-volatile flash memory (SPIFFS/EEPROM), bursting buffered records automatically upon cellular reconnect.
+- **Zero Hardware Maintenance**: Avoids SIM renewals, RFID card replacements, and embedded microcontroller servicing across the bus fleet.
+- **Stateless Serverless & Connection Pooling**: Express API routes bundle to Vercel serverless functions (`npm run build`) alongside `pg` connection pooling against PostgreSQL / Supabase.
+- **Automated Regression Verification**: Local development and CI pipelines verify geofencing math, verification rules, and API logic with `npm test` (`vitest run`).
+- **Configurable Verification Modes**: Supports configurable geofence radius thresholds, checkpoint overrides (`/api/checkpoints`), WebAuthn resets, and face re-enrollment directly from the admin portal.
 
 ---
 
@@ -116,18 +121,19 @@ Field testing and institutional deployments have demonstrated significant operat
     <td>
       <h3 itemprop="name">Tharunkumar K</h3>
       <p>
-        <b itemprop="jobTitle">Full Stack Developer & AI Systems Engineer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
+        <b itemprop="jobTitle">Full-Stack Systems Engineer &amp; AI/ML Developer</b> | <b>V.S.B. Engineering College (VSBEC)</b><br/>
         🎓 <b>B.Tech in Information Technology</b> — <b>V.S.B. Engineering College, Karur</b> (Batch 2024–2028)<br/>
-        🏆 <b>2× Hackathon Winner</b> | 🥇 <b>CODE THUGS 2K26</b> | 🥉 <b>Neural Minds</b><br/>
-        🇮🇳 <b>India Innovates 2026 & Odoo × NMIT 2026 Finalist</b> | 🚀 <b>SIH 2025 & 2026 Top 50</b><br/>
-        🌟 Recognized for <b>Best GitHub Profile & Top Developer</b> @ <b>V.S.B. ENGINEERING COLLEGE</b>
+        💼 <b>Full-Stack Engineering Intern</b> — <b>Neura Global</b> (Certificate ID: <code>NG/SIP/2026/015</code>) · <b>Software Intern</b> — <b>Infosys Springboard</b><br/>
+        🏆 <b>1st Place Winner</b> — <b>Code Thugs 2K26</b> | 🥉 <b>3rd Prize</b> — <b>Neural Minds AI/ML Hackathon</b><br/>
+        🇮🇳 <b>National Finalist</b> — <b>Odoo × NMIT 2026 &amp; India Innovates 2026</b> | 🚀 <b>SIH 2025 &amp; 2026 Top 50 Nominee</b>
       </p>
       <p>
-        🚀 <b>Top Flagship Engineering Projects:</b><br/>
-        • 🏛️ <b>TaskManager (VSBEC IT Vault)</b> — Institutional Task Governance & LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/Taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://it-taskmanager.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🧠 <b>AURA</b> — Air-Gapped Local Multimodal RAG Engine & Offline AI Assistant &nbsp;<a href="https://github.com/Tharun4743/AURA"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • 🪖 <b>Smart Helmet IoT</b> — SIH Top 50 Dual-Unit Motorcycle Accident Prevention System &nbsp;<a href="https://github.com/Tharun4743/AGILE-INNOVATORS-smart-helmet-"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • ⚡ <b>GOAT-CE</b> — Isolated Distributed Multi-Language Code Execution Sandbox &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
+        🚀 <b>Flagship Engineering Systems:</b><br/>
+        • ⚡ <b>GOAT Code Editor (GOAT-CE)</b> — Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🏛️ <b>VSBEC IT Vault (TaskManager)</b> — Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🔍 <b>FINDORA AI</b> — 6-Signal Campus Lost &amp; Found Intelligence Network &amp; Telegram Bot &nbsp;<a href="https://github.com/Tharun4743/findora-ai"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://findoravsbec.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
+        • 🧠 <b>TK-Vault (AURA)</b> — Sovereign Document Intelligence &amp; Air-Gapped Local RAG Engine &nbsp;<a href="https://github.com/Tharun4743/TK-Vault"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
+        • 🛡️ <b>SecureMailScope</b> — AI-Assisted Cryptographic Email Security Posture Engine &amp; MV3 Extension &nbsp;<a href="https://github.com/Tharun4743/SecureMailScope"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
       </p>
       <p>
         <a href="https://tharunkumark4743.netlify.app/"><img src="https://img.shields.io/badge/Portfolio-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>&nbsp;
