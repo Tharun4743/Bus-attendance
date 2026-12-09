@@ -1,3 +1,5 @@
+<div align="center">
+
 # Bus-attendance — Real-Time Transit Attendance & Geofenced Student Safety Portal
 
 [![React](https://img.shields.io/badge/Frontend-React_18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
@@ -9,9 +11,12 @@
 
 **Bus-attendance** is a full-stack Progressive Web Application (PWA) and institutional transit attendance verification portal built with **React 18**, **Vite 5**, **Express 4**, **PostgreSQL (`pg`, 11 RLS tables)**, **Supabase Realtime**, **FIDO2/WebAuthn**, **dual-cloud AI Face Verification (Google Gemini 2.5 Flash & Groq Qwen 27B Vision)**, and **Haversine GPS geofencing**. It enables campus transport administrators, bus incharges, and students to execute proxy-proof attendance sessions with biometric, visual, and spatial verification from standard browsers and mobile devices—requiring zero dedicated IoT hardware.
 
+
+</div>
+
 ---
 
-## Problem Statement & Context
+## 1. 📌 Problem Statement & Context
 
 Collegiate and institutional bus networks transport hundreds of students daily across multi-stop routes. Traditional manual attendance and paper manifests introduce critical gaps:
 
@@ -22,7 +27,7 @@ Collegiate and institutional bus networks transport hundreds of students daily a
 
 ---
 
-## Existing Solutions & Critical Gaps
+## 2. 🔍 Existing Solutions & Critical Gaps
 
 | Evaluation Dimension | Manual Paper Registers | Commercial GPS Vehicle Trackers | Basic QR / Web Check-In Forms | **Bus-attendance Software PWA** |
 | :--- | :--- | :--- | :--- | :--- |
@@ -33,7 +38,7 @@ Collegiate and institutional bus networks transport hundreds of students daily a
 
 ---
 
-## Proposed Solution & Architectural Innovation
+## 3. 💡 Proposed Solution & Architectural Innovation
 
 Bus-attendance combines multi-modal verification, spatial validation, and role-based PWA workflows without proprietary hardware lock-in:
 
@@ -46,7 +51,7 @@ Bus-attendance combines multi-modal verification, spatial validation, and role-b
 
 ---
 
-## Technical Approach & System Architecture
+## 4. ⚙️ Technical Approach & System Architecture
 
 The application operates across an **Offline-Resilient React PWA Frontend**, an **Express 4 REST API (`server.ts` / Vercel Serverless `api/index.js`)**, and **PostgreSQL (11 RLS Tables) + External AI/Media/Email APIs**.
 
@@ -84,7 +89,7 @@ flowchart TD
     Realtime --> Client
 ```
 
-### State Machine & Event Lifecycle:
+### 📐 High-Level Architectural Flowchart:
 
 1. **Account Onboarding & Approval**: Students request signup OTP (`/api/auth/signup/request-otp`) delivered via Brevo v3, verify the 6-digit code, enroll WebAuthn credentials and reference face images, and await admin approval where required.
 2. **Incharge Session Start (`POST /api/attendance/session/start`)**: An `INCHARGE` selects a pickup checkpoint on the Leaflet map (`InchargeMapPickerModal.tsx`), opening an `active_sessions` record broadcast via Supabase Realtime.
@@ -93,7 +98,7 @@ flowchart TD
 
 ---
 
-## Quantifiable Impact & Measurable Benefits
+## 5. 📈 Quantifiable Impact & Measurable Benefits
 
 - **Elimination of Hardware CapEx**: Replaces commercial bus RFID/GPRS hardware with a pure browser PWA running on standard smartphones and college IT infrastructure.
 - **Multi-Layer Proxy Prevention**: Combines Haversine spatial bounds, velocity/jitter anomaly checks, FIDO2 hardware passkeys, and dual-vision AI face validation on every attendance verification.
@@ -102,7 +107,7 @@ flowchart TD
 
 ---
 
-## Feasibility, Operational Viability & Scalability
+## 6. 🚀 Feasibility, Operational Viability & Scalability
 
 - **Zero Hardware Maintenance**: Avoids SIM renewals, RFID card replacements, and embedded microcontroller servicing across the bus fleet.
 - **Stateless Serverless & Connection Pooling**: Express API routes bundle to Vercel serverless functions (`npm run build`) alongside `pg` connection pooling against PostgreSQL / Supabase.
