@@ -52,24 +52,24 @@ The application operates across an **Offline-Resilient React PWA Frontend**, an 
 
 ```mermaid
 flowchart TD
-    subgraph Client ["React 18 + Vite 5 PWA Client (`public/sw.js`)"]
-        AdminUI["ADMIN Portal (`/admin/*`)"]
-        InchargeUI["INCHARGE Portal & Leaflet Picker (`/incharge/*`)"]
-        StudentUI["STUDENT Biometric & Geo Verify (`/student/*`)"]
-        Realtime["Supabase Realtime Client (`src/lib/supabaseRealtime.ts`)"]
+    subgraph Client ["React 18 + Vite 5 PWA Client (public/sw.js)"]
+        AdminUI["ADMIN Portal (/admin/*)"]
+        InchargeUI["INCHARGE Portal & Leaflet Picker (/incharge/*)"]
+        StudentUI["STUDENT Biometric & Geo Verify (/student/*)"]
+        Realtime["Supabase Realtime Client (src/lib/supabaseRealtime.ts)"]
     end
 
-    subgraph Backend ["Express 4 REST API (`/api/*` · `server.ts` / `api/index.js`)"]
-        AuthAPI["JWT (7d) + bcryptjs + Brevo 6-Digit OTP (`src/lib/brevo.ts`)"]
-        BioVerify["FIDO2 WebAuthn (`@simplewebauthn/server`) & Cloudinary Signer"]
-        GeoEngine["Haversine Geofencing & Velocity Checker (`verifier.ts`)"]
-        Storage["PostgresStorageAdapter (`pg`) / MemoryStorageAdapter (Tests)"]
+    subgraph Backend ["Express 4 REST API (/api/* · server.ts / api/index.js)"]
+        AuthAPI["JWT (7d) + bcryptjs + Brevo 6-Digit OTP (src/lib/brevo.ts)"]
+        BioVerify["FIDO2 WebAuthn (@simplewebauthn/server) & Cloudinary Signer"]
+        GeoEngine["Haversine Geofencing & Velocity Checker (verifier.ts)"]
+        Storage["PostgresStorageAdapter (pg) / MemoryStorageAdapter (Tests)"]
     end
 
     subgraph Cloud ["Cloud Persistence & Vision Inference"]
-        PG[("PostgreSQL (`db/schema.sql` — 11 RLS Tables)")]
+        PG[("PostgreSQL (db/schema.sql — 11 RLS Tables)")]
         VisionAI["Google Gemini 2.5 Flash & Groq Qwen 27B Vision"]
-        Cloudinary["Cloudinary Signed Image Storage (`src/lib/cloudinary.ts`)"]
+        Cloudinary["Cloudinary Signed Image Storage (src/lib/cloudinary.ts)"]
     end
 
     AdminUI --> AuthAPI
@@ -80,7 +80,7 @@ flowchart TD
     AuthAPI --> Storage
     GeoEngine --> Storage
     Storage --> PG
-    PG -.->|"Live Row Events"| Realtime
+    PG -.->|Live Row Events| Realtime
     Realtime --> Client
 ```
 
