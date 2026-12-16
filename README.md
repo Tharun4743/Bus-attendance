@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 # 🚌 Bus-attendance — College Bus Attendance System
 
