@@ -1,59 +1,23 @@
 <div align="center">
 
-# Bus-attendance — Real-Time Transit Attendance & Geofenced Student Safety Portal
+# 🚌 Bus-attendance — College Bus Attendance System
 
-[![React](https://img.shields.io/badge/Frontend-React_18-61DAFB?style=flat-square&logo=react)](https://react.dev/)
-[![Node.js](https://img.shields.io/badge/Backend-Node.js_Express_4-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
-[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_%2B_Supabase_Realtime-4169E1?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
-[![AI Vision](https://img.shields.io/badge/Face_AI-Gemini_2.5_%2B_Groq_Qwen-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
-[![WebAuthn](https://img.shields.io/badge/Biometrics-FIDO2_WebAuthn-10B981?style=flat-square)](#)
-[![License](https://img.shields.io/badge/License-Proprietary_%2F_Permission_Required-red?style=flat-square)](LICENSE.md)
+**Real-time Progressive Web App (PWA) for morning & evening transit attendance verification, route roster tracking, and fleet analytics.**
 
-**Bus-attendance** is a full-stack Progressive Web Application (PWA) and institutional transit attendance verification portal built with **React 18**, **Vite 5**, **Express 4**, **PostgreSQL (`pg`, 11 RLS tables)**, **Supabase Realtime**, **FIDO2/WebAuthn**, **dual-cloud AI Face Verification (Google Gemini 2.5 Flash & Groq Qwen 27B Vision)**, and **Haversine GPS geofencing**. It enables campus transport administrators, bus incharges, and students to execute proxy-proof attendance sessions with biometric, visual, and spatial verification from standard browsers and mobile devices—requiring zero dedicated IoT hardware.
-
+[![React](https://img.shields.io/badge/Frontend-React_18_%2B_TypeScript-61DAFB?style=flat-square&logo=react)](https://react.dev/)
+[![Node.js](https://img.shields.io/badge/Backend-Express_4_%2B_Vercel_Serverless-339933?style=flat-square&logo=node.js)](https://nodejs.org/)
+[![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL_15_%2B_Supabase_Realtime-4169E1?style=flat-square&logo=postgresql)](https://www.postgresql.org/)
+[![AI Vision](https://img.shields.io/badge/Face_AI-Gemini_2.5_Flash_%2B_Groq_Qwen-4285F4?style=flat-square&logo=google)](https://ai.google.dev/)
+[![WebAuthn](https://img.shields.io/badge/Biometrics-FIDO2_WebAuthn-10B981?style=flat-square)](https://webauthn.io/)
+[![License](https://img.shields.io/badge/License-Proprietary-DC2626?style=flat-square)](LICENSE.md)
 
 </div>
 
 ---
 
-## 1. 📌 Problem Statement & Context
+## Visual Preview & System Architecture
 
-Collegiate and institutional bus networks transport hundreds of students daily across multi-stop routes. Traditional manual attendance and paper manifests introduce critical gaps:
-
-1. **Proxy Attendance & Identity Spoofing**: Paper roll calls and static ID checks allow students to mark attendance for absent peers without physically boarding the bus.
-2. **Spatial Spoofing & Coordinate Drift**: Basic check-in forms can be submitted remotely from off-campus locations unless velocity, jitter, and exact distance to the bus/route pickup geofence are verified server-side.
-3. **Delayed Attendance Visibility & Roster Friction**: Paper registers provide no live session status for transport administrators (`ADMIN`) and bus incharges (`INCHARGE`), delaying shortage identification and emergency passenger audits.
-4. **Account Onboarding & Reset Overhead**: Managing student, incharge, and admin accounts across buses requires verified email OTP enrollment, approval workflows, and secure password recovery.
-
----
-
-## 2. 🔍 Existing Solutions & Critical Gaps
-
-| Evaluation Dimension | Manual Paper Registers | Commercial GPS Vehicle Trackers | Basic QR / Web Check-In Forms | **Bus-attendance Software PWA** |
-| :--- | :--- | :--- | :--- | :--- |
-| **Boarding Identity Verification** | ❌ Paper checklists; trivial proxy signing | ❌ Tracks vehicle location only, not individual students | ⚠️ Vulnerable to shared screenshots or proxy phones | ✅ **Dual-cloud AI Face Verification (Gemini 2.5 Flash + Groq Qwen 27B Vision) & FIDO2 WebAuthn** |
-| **Location Anti-Spoofing** | ❌ None | ⚠️ Vehicle GPS only, no student proximity proof | ❌ Any browser geolocation mock accepted | ✅ **Haversine great-circle geofencing + velocity/jitter verification (`verifier.ts`)** |
-| **Hardware Cost per Bus** | ✅ Zero hardware | ❌ Commercial vehicle hardware (`USD 250+` / bus + recurring plans) | ✅ Smartphone / browser only | ✅ **Zero custom hardware (Software PWA on existing smartphones & laptops)** |
-| **Real-Time Dispatch Visibility** | ❌ End-of-day paper reconciliation | ⚠️ Fleet corridor map only | ⚠️ Manual page refresh | ✅ **Supabase Realtime subscriptions (`active_sessions`, `attendance_records`, `notifications`) + Leaflet map** |
-
----
-
-## 3. 💡 Proposed Solution & Architectural Innovation
-
-Bus-attendance combines multi-modal verification, spatial validation, and role-based PWA workflows without proprietary hardware lock-in:
-
-- **Dual-Cloud AI Face & Platform Biometric Verification**: Captures live student verification images via Cloudinary signed uploads and validates identity using direct HTTPS inference against **Google Gemini 2.5 Flash** (`GEMINI_API_KEY`) and **Groq Qwen 27B Vision** (`qwen/qwen3.8-27b`, `GROQ_API_KEY`), paired with hardware-backed **FIDO2/WebAuthn** (`@simplewebauthn/browser` & `@simplewebauthn/server`) passkey/fingerprint verification.
-- **Mathematical Haversine Geofencing & Anti-Spoofing Engine**: Calculates the great-circle distance between live student coordinates and the incharge's active bus pickup session/checkpoint in `src/server/attendance/haversine.ts` and `verifier.ts`:
-  $$d = 2R \cdot \arcsin\left(\sqrt{\sin^2\left(\frac{\Delta \phi}{2}\right) + \cos(\phi_1)\cos(\phi_2)\sin^2\left(\frac{\Delta \lambda}{2}\right)}\right)$$
-  where $R = 6,371\text{ km}$, enforcing configured radius thresholds alongside velocity/jitter checks to flag anomalous GPS jumps.
-- **Supabase Realtime + PWA Web Push Alerts**: Subscribes React clients directly to `notifications`, `active_sessions`, and `attendance_records` via Supabase Realtime (`src/lib/supabaseRealtime.ts`), backed by the PWA Service Worker (`public/sw.js`) and **Brevo v3** transactional 6-digit email OTP verification (`src/lib/brevo.ts`).
-- **3-Role RBAC Portals & Leaflet Route Mapping**: Separate routed portals (`src/App.tsx`) for `ADMIN` (approvals, buses, incharges, students, live monitoring, settings, reports), `INCHARGE` (interactive Leaflet map picker `InchargeMapPickerModal.tsx`, active session start/end, live roster), and `STUDENT` (face/WebAuthn enrollment, attendance verification, bus details, history).
-
----
-
-## 4. ⚙️ Technical Approach & System Architecture
-
-The application operates across an **Offline-Resilient React PWA Frontend**, an **Express 4 REST API (`server.ts` / Vercel Serverless `api/index.js`)**, and **PostgreSQL (11 RLS Tables) + External AI/Media/Email APIs**.
+> *Progressive Web App with role-based portals (`ADMIN`, `INCHARGE`, `STUDENT`), interactive Leaflet checkpoint mapping, dual-cloud AI facial verification, and Supabase Realtime session broadcasting — engineered to replace dedicated RFID/GPS hardware.*
 
 ```mermaid
 flowchart TD
@@ -65,16 +29,16 @@ flowchart TD
     end
 
     subgraph Backend ["Express 4 REST API (/api/* · server.ts / api/index.js)"]
-        AuthAPI["JWT (7d) + bcryptjs + Brevo 6-Digit OTP (src/lib/brevo.ts)"]
-        BioVerify["FIDO2 WebAuthn (@simplewebauthn/server) & Cloudinary Signer"]
+        AuthAPI["JWT + bcryptjs + Brevo 6-Digit OTP (src/lib/brevo.ts)"]
+        BioVerify["FIDO2 WebAuthn & Cloudinary Signed Pipeline"]
         GeoEngine["Haversine Geofencing & Velocity Checker (verifier.ts)"]
-        Storage["PostgresStorageAdapter (pg) / MemoryStorageAdapter (Tests)"]
+        Storage["PostgresStorageAdapter (pg) / MemoryStorageAdapter"]
     end
 
     subgraph Cloud ["Cloud Persistence & Vision Inference"]
-        PG[("PostgreSQL (db/schema.sql — 11 RLS Tables)")]
+        PG["PostgreSQL (db/schema.sql — 11 RLS Tables)"]
         VisionAI["Google Gemini 2.5 Flash & Groq Qwen 27B Vision"]
-        Cloudinary["Cloudinary Signed Image Storage (src/lib/cloudinary.ts)"]
+        Cloudinary["Cloudinary Signed Media Storage (src/lib/cloudinary.ts)"]
     end
 
     AdminUI --> AuthAPI
@@ -85,38 +49,38 @@ flowchart TD
     AuthAPI --> Storage
     GeoEngine --> Storage
     Storage --> PG
-    PG -.->|Live Row Events| Realtime
+    PG -.->|"Live Row Events"| Realtime
     Realtime --> Client
 ```
 
-### 📐 High-Level Architectural Flowchart:
+---
 
-1. **Account Onboarding & Approval**: Students request signup OTP (`/api/auth/signup/request-otp`) delivered via Brevo v3, verify the 6-digit code, enroll WebAuthn credentials and reference face images, and await admin approval where required.
-2. **Incharge Session Start (`POST /api/attendance/session/start`)**: An `INCHARGE` selects a pickup checkpoint on the Leaflet map (`InchargeMapPickerModal.tsx`), opening an `active_sessions` record broadcast via Supabase Realtime.
-3. **Multi-Factor Student Verification (`POST /api/attendance/verify*`)**: Students within the allowed Haversine radius submit FIDO2 WebAuthn assertions and/or live camera frames verified by Gemini 2.5 Flash & Groq Qwen 27B Vision before persisting immutable `attendance_records`.
-4. **Audit & Reporting**: Admins and Incharges inspect daily rosters (`/api/admin/attendance/today`, `/api/incharge/reports`), attendance histories, and push notifications (`npm test` runs `vitest` against `MemoryStorageAdapter`).
+## Key Features
+
+- **Dual-Cloud AI Face Verification & Anti-Spoofing**: Validates live camera selfies against enrolled student reference portraits using round-robin load balancing and automated failover between **Google Gemini 2.5 Flash** (`gemini-2.5-flash`) and **Groq Cloud Vision** (`qwen/qwen3.8-27b`), paired with 128-dimensional Euclidean/cosine descriptor matching and screen-replay liveness checks (`src/lib/faceVerification.ts`).
+- **Hardware-Backed FIDO2 / WebAuthn Biometrics**: Enforces native on-device platform authenticators (Android fingerprint / iOS TouchID & FaceID) via `@simplewebauthn/browser` and `@simplewebauthn/server` with cryptographic challenge-response attestation (`src/lib/webauthn.ts`).
+- **Haversine GPS Geofencing & Anti-Spoofing Engine**: Computes great-circle distances ($R = 6,371\text{ km}$) against active bus pickup checkpoints (`src/server/attendance/haversine.ts`, `verifier.ts`), enforcing configurable radius bounds, GPS accuracy ceilings, velocity jump thresholds (`120 km/h` teleportation detection), and jitter spread checks.
+- **3-Tier RBAC Portals & Interactive Route Mapping**: Isolates workflows across `ADMIN` (student approvals, bus fleet & incharge assignments, live monitoring, geofence settings, reports), `INCHARGE` (interactive Leaflet checkpoint picker via `InchargeMapPickerModal.tsx`, dynamic session start/end, live roster), and `STUDENT` (enrollment, verification, bus details, attendance history).
+- **Real-Time Transit Sync, Email OTP & Signed Media Pipeline**: Streams live `active_sessions`, `attendance_records`, and `notifications` updates via Supabase Realtime (`src/lib/supabaseRealtime.ts`), backed by PWA service worker caching (`public/sw.js`), **Brevo v3** 6-digit email OTP verification (`src/lib/brevo.ts`), and **Cloudinary** signed HTTPS image uploads (`src/lib/cloudinary.ts`).
+- **PostgreSQL Row-Level Security & IST Analytics**: Persists commuter rosters, rotating session codes, and daily IST attendance reports across 11 RLS-enabled PostgreSQL tables (`db/schema.sql`, `src/server/reports/generator.ts`).
 
 ---
 
-## 5. 📈 Quantifiable Impact & Measurable Benefits
+## Tech Stack
 
-- **Elimination of Hardware CapEx**: Replaces commercial bus RFID/GPRS hardware with a pure browser PWA running on standard smartphones and college IT infrastructure.
-- **Multi-Layer Proxy Prevention**: Combines Haversine spatial bounds, velocity/jitter anomaly checks, FIDO2 hardware passkeys, and dual-vision AI face validation on every attendance verification.
-- **Role-Isolated Governance**: Strictly partitions admin approvals, route management, incharge session controls, and student self-service across 3 RBAC tiers (`ADMIN`, `INCHARGE`, `STUDENT`) backed by PostgreSQL Row-Level Security (`db/schema.sql`).
-- **Dual-Environment Execution & Testing**: Runs natively via Express (`npm run dev` on port `3001` + Vite `:5173`), compiles via `esbuild` into `api/index.js` for Vercel serverless (`vercel.json`), and validates business logic offline with `vitest` (`MemoryStorageAdapter`).
-
----
-
-## 6. 🚀 Feasibility, Operational Viability & Scalability
-
-- **Zero Hardware Maintenance**: Avoids SIM renewals, RFID card replacements, and embedded microcontroller servicing across the bus fleet.
-- **Stateless Serverless & Connection Pooling**: Express API routes bundle to Vercel serverless functions (`npm run build`) alongside `pg` connection pooling against PostgreSQL / Supabase.
-- **Automated Regression Verification**: Local development and CI pipelines verify geofencing math, verification rules, and API logic with `npm test` (`vitest run`).
-- **Configurable Verification Modes**: Supports configurable geofence radius thresholds, checkpoint overrides (`/api/checkpoints`), WebAuthn resets, and face re-enrollment directly from the admin portal.
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend & PWA** | React 18, TypeScript, Vite 5, React Router 6, Tailwind CSS, Lucide React, Service Worker (`public/sw.js`) |
+| **Mapping & Time** | Leaflet (`leaflet`), `date-fns`, `date-fns-tz` (`Asia/Kolkata` IST scheduling) |
+| **Backend & API** | Node.js, Express 4, `tsx`, `esbuild` (Vercel Serverless bundle `api/index.js`), JWT (`jsonwebtoken`), `bcryptjs` |
+| **Biometrics & AI** | `@simplewebauthn/browser`, `@simplewebauthn/server`, Google Gemini 2.5 Flash Vision, Groq Cloud (`qwen/qwen3.8-27b`) |
+| **Database & Realtime** | PostgreSQL (`pg`, 11 RLS tables), Supabase Realtime (`@supabase/supabase-js`) |
+| **Media & Communications** | Cloudinary Signed Uploads (`src/lib/cloudinary.ts`), Brevo v3 Transactional Email (`src/lib/brevo.ts`) |
+| **Testing** | Vitest (`MemoryStorageAdapter` verification & transit synchronization suites) |
 
 ---
 
-## Author & Engineering Credentials
+## Author & Links
 
 <table border="0" itemscope itemtype="https://schema.org/Person">
   <tr>
@@ -136,11 +100,6 @@ flowchart TD
         🚀 <b>Flagship Engineering Systems:</b><br/>
         • ⚡ <b>GOAT Code Editor (GOAT-CE)</b> — Real-Time Collaborative Web IDE, WebRTC Voice Mesh &amp; AI &nbsp;<a href="https://github.com/Tharun4743/GOAT-CE"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://goatcode-editor.onrender.com"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
         • 🏛️ <b>VSBEC IT Vault (TaskManager)</b> — Institutional Task Governance, Coding Sandbox &amp; LeetCode/GitHub Sync &nbsp;<a href="https://github.com/Tharun4743/taskmanager"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://taskmanagervsbec.vercel.app/"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🔍 <b>FINDORA AI</b> — 6-Signal Campus Lost &amp; Found Intelligence Network &amp; Telegram Bot &nbsp;<a href="https://github.com/Tharun4743/findora-ai"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>&nbsp;<a href="https://findoravsbec.vercel.app"><img src="https://img.shields.io/badge/Live_Demo-10B981?style=flat-square&logo=vercel&logoColor=white" alt="Live Demo" /></a><br/>
-        • 🧠 <b>TK-Vault (AURA)</b> — Sovereign Document Intelligence &amp; Air-Gapped Local RAG Engine &nbsp;<a href="https://github.com/Tharun4743/TK-Vault"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a><br/>
-        • 🛡️ <b>SecureMailScope</b> — AI-Assisted Cryptographic Email Security Posture Engine &amp; MV3 Extension &nbsp;<a href="https://github.com/Tharun4743/SecureMailScope"><img src="https://img.shields.io/badge/Code-181717?style=flat-square&logo=github&logoColor=white" alt="Code" /></a>
-      </p>
-      <p>
         <a href="https://tharunkumark4743.netlify.app/"><img src="https://img.shields.io/badge/Portfolio-0284c7?style=flat-square&logo=googlechrome&logoColor=white" alt="Portfolio" /></a>&nbsp;
         <a href="https://github.com/Tharun4743"><img src="https://img.shields.io/badge/GitHub-181717?style=flat-square&logo=github&logoColor=white" alt="GitHub" /></a>&nbsp;
         <a href="https://www.linkedin.com/in/tharunkumark4743"><img src="https://img.shields.io/badge/LinkedIn-0A66C2?style=flat-square&logo=linkedin&logoColor=white" alt="LinkedIn" /></a>&nbsp;
@@ -150,3 +109,18 @@ flowchart TD
     </td>
   </tr>
 </table>
+
+---
+
+## License
+
+This project is governed by a **Proprietary and Strictly Restricted Software License**. See [LICENSE.md](LICENSE.md) for full terms and licensing inquiries.
+
+<!--
+SEO & Recruiter Metadata:
+Project: Bus-attendance — College Bus Attendance System
+Author: Tharunkumar K (V.S.B. Engineering College, Karur | B.Tech IT 2024–2028)
+Category: Full-Stack PWA, Institutional Transit Verification, Biometric & Geofenced Attendance Platform
+Core Technologies: React 18, TypeScript, Vite 5, Node.js, Express 4, PostgreSQL (11 RLS Tables), Supabase Realtime, FIDO2/WebAuthn (@simplewebauthn), Google Gemini 2.5 Flash Vision, Groq Qwen 27B Vision, Haversine GPS Geofencing, Leaflet, Cloudinary, Brevo v3 OTP, Vercel Serverless, Vitest
+Key Capabilities: Morning & Evening Transit Sessions, Anti-Spoofing Location & Velocity Verification, Dual-Cloud AI Face Matching, Platform Biometric Passkeys, 3-Role RBAC (Admin, Incharge, Student), Real-Time Route Roster Tracking, Fleet Attendance Analytics
+-->
