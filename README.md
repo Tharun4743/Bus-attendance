@@ -1,4 +1,4 @@
-<div align="center">
+﻿<div align="center">
 
 # 🚌 Bus-attendance — College Bus Attendance System
 
@@ -15,9 +15,35 @@
 
 ---
 
-## Visual Preview & System Architecture
+## Visual Preview
 
 > *Progressive Web App with role-based portals (`ADMIN`, `INCHARGE`, `STUDENT`), interactive Leaflet checkpoint mapping, dual-cloud AI facial verification, and Supabase Realtime session broadcasting — engineered to replace dedicated RFID/GPS hardware.*
+
+---
+
+## Existing Solutions & Critical Gaps
+
+| Existing Approach | Critical Operational & Security Gaps |
+| :--- | :--- |
+| **Paper Registers & Manual Roll Calls** | Slow boarding queues, illegible entries, manual aggregation errors, and zero real-time visibility for transport administrators. |
+| **Dedicated RFID / Smartcard Readers** | High hardware procurement and maintenance costs per bus, plus vulnerability to buddy-punching (students tapping a friend's card). |
+| **Basic QR / Static OTP Check-ins** | Easily shared via messaging apps, allowing remote proxy attendance without physical presence at the bus pickup checkpoint. |
+| **Single-Factor Selfie Apps** | Vulnerable to photo-of-photo screen-replay attacks and GPS spoofing apps when not paired with liveness, velocity, and device-bound biometrics. |
+
+---
+
+## Proposed Solution
+
+**Bus-attendance** replaces dedicated bus hardware with a zero-install **Progressive Web App (PWA)** (`public/sw.js`) that enforces **multi-factor physical presence** before recording morning or evening transit attendance:
+
+1. **Geofenced Checkpoint Verification**: Bus incharges pin exact pickup coordinates on an interactive Leaflet map (`InchargeMapPickerModal.tsx`), and students must fall within the configured Haversine radius with valid GPS accuracy and realistic travel velocity (`src/server/attendance/verifier.ts`).
+2. **Dual-Cloud AI Face & Liveness Matching**: Live camera captures are verified against enrolled reference portraits using round-robin failover between **Google Gemini 2.5 Flash** and **Groq Qwen 27B Vision** (`src/lib/faceVerification.ts`).
+3. **Hardware-Backed FIDO2 / WebAuthn**: On-device platform authenticators (Android fingerprint / iOS TouchID & FaceID) bind attendance to the student's physical device (`src/lib/webauthn.ts`).
+4. **Real-Time Fleet & Roster Sync**: Supabase Realtime (`src/lib/supabaseRealtime.ts`) streams live `active_sessions`, `attendance_records`, and `notifications` across `ADMIN`, `INCHARGE`, and `STUDENT` portals.
+
+---
+
+## Technical Approach & System Architecture
 
 ```mermaid
 flowchart TD
@@ -51,7 +77,15 @@ flowchart TD
     Storage --> PG
     PG -.->|"Live Row Events"| Realtime
     Realtime --> Client
-```
+`
+
+---
+
+## Impact
+
+- **Eliminates Proxy & Buddy-Punching**: Combines Haversine geofencing, `120 km/h` velocity-jump anti-spoofing, dual-cloud AI face liveness, and FIDO2 WebAuthn device binding.
+- **Zero Dedicated Hardware Cost**: Runs on existing student and incharge smartphones as an installable PWA, removing the need for per-bus RFID readers or proprietary GPS trackers.
+- **Instant Institutional Visibility**: Replaces end-of-day manual spreadsheets with live Supabase Realtime rosters and automated IST daily fleet reports (`src/server/reports/generator.ts`).
 
 ---
 
