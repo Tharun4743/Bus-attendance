@@ -77,7 +77,7 @@ flowchart TD
     Storage --> PG
     PG -.->|"Live Row Events"| Realtime
     Realtime --> Client
-`
+```
 
 ---
 
